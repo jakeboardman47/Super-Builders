@@ -1,0 +1,17 @@
+# Pinned AOSP GKI source for Pixel 10 Pro (blazer) stock kernel
+# uname: 6.12.81-android16-6-ge0dafbce8d5c-ab16588451-4k
+# firmware: google/blazer/blazer:17/CP4A.261205.008.B3/16940461
+#
+# kernel/common commit e0dafbce8d5c644bb52126543575afb3de187154
+# Makefile SUBLEVEL = 81
+# Gerrit 4360381 targeted android16-6.12-sp and was merged 2026-10-13.
+# Build with manifest branch common-android16-6.12-sp, then check out KERNEL_COMMIT.
+MANIFEST_URL=https://android.googlesource.com/kernel/manifest
+MANIFEST_BRANCH=common-android16-6.12-sp
+KERNEL_GIT=https://android.googlesource.com/kernel/common
+KERNEL_COMMIT=e0dafbce8d5c644bb52126543575afb3de187154
+ANDROID_VERSION=android16
+KERNEL_VERSION=6.12
+SUBLEVEL=81
+OS_PATCH=sp
+DEVICE=blazer
