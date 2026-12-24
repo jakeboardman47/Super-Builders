@@ -310,17 +310,7 @@ jobs:
         SUKISU_COMMIT: ${{ inputs.sukisu_commit }}
         SUSFS_BRANCH: ${{ inputs.susfs_branch }}
       run: |
-        BRANCH="${SUSFS_BRANCH:-builtin}"
-        curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s "$BRANCH"
-        [ -d "$KSU_DIR" ] || { echo "FATAL: $KSU_DIR not created by setup.sh"; exit 1; }
-
-        PIN="${SUKISU_COMMIT:-$(cat "$GITHUB_WORKSPACE/$VERSION_DIR/sukisu-pin.txt" 2>/dev/null || true)}"
-        if [ -n "$PIN" ]; then
-          cd "$KSU_DIR"
-          git fetch origin
-          git checkout "$PIN"
-          echo "Pinned SukiSU to $(git rev-parse --short=7 HEAD)"
-        fi
+        bash "$GITHUB_WORKSPACE/.github/scripts/setup-ksu.sh" SukiSU "$VERSION_DIR" "$PWD" "$SUKISU_COMMIT"
 
         cd "$KERNEL_COMMON"
 
@@ -358,7 +348,7 @@ jobs:
       working-directory: ${{ env.KERNEL_COMMON }}/${{ env.KSU_DIR }}
       run: |
         PATCH="$GITHUB_WORKSPACE/$VERSION_DIR/SukiSU-Ultra/patches/70_ksu_safety-sukisu-${KERNEL_VER}.patch"
-        [ -s "$PATCH" ] && patch -p1 --no-backup-if-mismatch < "$PATCH" || echo "No 70_ patch needed"
+        bash "$GITHUB_WORKSPACE/.github/scripts/apply-kernel-patch.sh" "$PATCH" .
 
     - name: Apply ZeroMount Patch
       if: inputs.add_zeromount && inputs.add_susfs

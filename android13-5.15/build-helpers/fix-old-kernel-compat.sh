@@ -29,3 +29,19 @@ if [[ "$SUBLEVEL" -lt 123 ]]; then
 
   echo "glibc 2.38 compatibility fix complete"
 fi
+
+# Newer 5.15/6.1 GKI added this include. The SUSFS namespace hunk expects it,
+# and older sublevels in this tree do not have it yet.
+NS="fs/namespace.c"
+if [ -f "$NS" ] && grep -q '#include "pnode.h"' "$NS" && ! grep -q '#include <trace/hooks/blk.h>' "$NS"; then
+  echo "Adding namespace blk trace include for SUSFS patch context"
+  python3 - "$NS" <<'PY'
+import pathlib, sys
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
+needle = '#include "pnode.h"\n#include "internal.h"\n'
+insert = '#include "pnode.h"\n#include "internal.h"\n#include <trace/hooks/blk.h>\n'
+if needle in text:
+    path.write_text(text.replace(needle, insert, 1))
+PY
+fi

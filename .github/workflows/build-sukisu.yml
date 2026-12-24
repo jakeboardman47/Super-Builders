@@ -175,16 +175,7 @@ jobs:
       env:
         SUKISU_COMMIT: ${{ inputs.sukisu_commit }}
       run: |
-        curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s builtin
-        [ -d "$KERNEL_ROOT/$KSU_DIR" ] || { echo "FATAL: $KSU_DIR not created by setup.sh"; exit 1; }
-
-        PIN="${SUKISU_COMMIT:-$(cat "$GITHUB_WORKSPACE/$VERSION_DIR/sukisu-pin.txt" 2>/dev/null || true)}"
-        if [ -n "$PIN" ]; then
-          cd "$KERNEL_ROOT/$KSU_DIR"
-          git fetch origin
-          git checkout "$PIN"
-          echo "Pinned SukiSU to $(git rev-parse --short=7 HEAD)"
-        fi
+        bash "$GITHUB_WORKSPACE/.github/scripts/setup-ksu.sh" SukiSU "$VERSION_DIR" "$KERNEL_ROOT" "$SUKISU_COMMIT"
 
         cd "$KERNEL_ROOT/common"
 
@@ -219,7 +210,7 @@ jobs:
       working-directory: ${{ env.KERNEL_ROOT }}/${{ env.KSU_DIR }}
       run: |
         PATCH="$GITHUB_WORKSPACE/$VERSION_DIR/SukiSU-Ultra/patches/70_ksu_safety-sukisu-${KERNEL_VER}.patch"
-        [ -s "$PATCH" ] && patch -p1 --no-backup-if-mismatch < "$PATCH" || echo "No 70_ patch needed"
+        bash "$GITHUB_WORKSPACE/.github/scripts/apply-kernel-patch.sh" "$PATCH" .
 
     - name: Apply ZeroMount Patch
       if: inputs.add_zeromount && inputs.add_susfs
@@ -348,15 +339,12 @@ jobs:
 
         if [ -n "$INPUT_CODENAME" ] && [ "$INPUT_CODENAME" != "generic" ]; then
           PROFILE_SL=$(jq -r ".devices.${INPUT_CODENAME}.sub_level // empty" "$PROFILE_FILE")
-          if [ "$PROFILE_SL" = "$SUBLEVEL" ]; then
+          PROFILE_KV=$(jq -r ".devices.${INPUT_CODENAME}.kernel_version // empty" "$PROFILE_FILE")
+          if [ "$PROFILE_SL" = "$SUBLEVEL" ] && [ "$PROFILE_KV" = "$KERNEL_VER" ]; then
             DEVICE_CODENAME="$INPUT_CODENAME"
+          else
+            echo "Device profile '$INPUT_CODENAME' does not match ${KERNEL_VER}.${SUBLEVEL}; building generic identity"
           fi
-        fi
-
-        if [ -z "$DEVICE_CODENAME" ]; then
-          DEVICE_CODENAME=$(jq -r --arg kv "$KERNEL_VER" --arg sl "$SUBLEVEL" \
-            '[.devices | to_entries[] | select(.key | startswith("_") | not) | select(.value.kernel_version == $kv and .value.sub_level == $sl) | .key] | first // empty' \
-            "$PROFILE_FILE")
         fi
 
         if [ -z "$DEVICE_CODENAME" ]; then
@@ -388,9 +376,13 @@ jobs:
         chmod +x scripts/setlocalversion
 
         if [ -f "scripts/mkcompile_h" ]; then
-          sed -i "s|UTS_VERSION=.*|UTS_VERSION=\"${STOCK_VERSION}\"|" scripts/mkcompile_h
-          if grep -q "LINUX_COMPILE_BY=" scripts/mkcompile_h; then
+          if [ -n "$STOCK_VERSION" ]; then
+            sed -i "s|UTS_VERSION=.*|UTS_VERSION=\"${STOCK_VERSION}\"|" scripts/mkcompile_h
+          fi
+          if [ -n "$STOCK_BUILD_USER" ] && grep -q "LINUX_COMPILE_BY=" scripts/mkcompile_h; then
             sed -i "s|LINUX_COMPILE_BY=.*|LINUX_COMPILE_BY=\"${STOCK_BUILD_USER}\"|" scripts/mkcompile_h
+          fi
+          if [ -n "$STOCK_BUILD_HOST" ] && grep -q "LINUX_COMPILE_HOST=" scripts/mkcompile_h; then
             sed -i "s|LINUX_COMPILE_HOST=.*|LINUX_COMPILE_HOST=\"${STOCK_BUILD_HOST}\"|" scripts/mkcompile_h
           fi
           if [ -n "$STOCK_COMPILER" ] && grep -q "LINUX_COMPILER=" scripts/mkcompile_h; then
@@ -399,8 +391,12 @@ jobs:
         fi
 
         {
-          echo "KBUILD_BUILD_USER=$STOCK_BUILD_USER"
-          echo "KBUILD_BUILD_HOST=$STOCK_BUILD_HOST"
+          if [ -n "$STOCK_BUILD_USER" ]; then
+            echo "KBUILD_BUILD_USER=$STOCK_BUILD_USER"
+          fi
+          if [ -n "$STOCK_BUILD_HOST" ]; then
+            echo "KBUILD_BUILD_HOST=$STOCK_BUILD_HOST"
+          fi
           echo "IDENTITY_STATUS=Applied ($DEVICE_CODENAME)"
         } >> "$GITHUB_ENV"
 

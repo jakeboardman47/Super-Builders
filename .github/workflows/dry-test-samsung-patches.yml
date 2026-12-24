@@ -210,18 +210,7 @@ jobs:
     - name: Setup KSU
       working-directory: ${{ env.KERNEL_COMMON }}
       run: |
-        curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s "builtin"
-        KSU_DIR=$(ls -d KernelSU* 2>/dev/null | head -1)
-        [ -d "$KSU_DIR" ] || { echo "FATAL: KSU directory not created"; exit 1; }
-        echo "KSU_DIR=$KSU_DIR" >> "$GITHUB_ENV"
-
-        PIN=$(cat "$GITHUB_WORKSPACE/$VERSION_DIR/sukisu-pin.txt" 2>/dev/null || true)
-        if [ -n "$PIN" ]; then
-          cd "$KSU_DIR"
-          git fetch origin
-          git checkout "$PIN"
-          echo "Pinned SukiSU to $(git rev-parse --short=7 HEAD)"
-        fi
+        bash "$GITHUB_WORKSPACE/.github/scripts/setup-ksu.sh" SukiSU "$VERSION_DIR" "$PWD"
 
     - name: Apply Samsung Fix Patches (Pre-50_)
       working-directory: ${{ env.KERNEL_COMMON }}

@@ -10,7 +10,7 @@ on:
       kernel_target:
         description: "Kernel target"
         type: choice
-        default: "android12-5.10.209 (2024-05)"
+        default: "android16-6.12.81 (2026-06)"
         options:
           - "android12-5.10.107 (2022-11)"
           - "android12-5.10.149 (2023-01)"
@@ -129,11 +129,16 @@ on:
           - "android15-6.6.98 (2025-09)"
           - "android15-6.6.102 (2025-10)"
           - "android15-6.6.118 (2026-01)"
+          - "android15-6.6.127 (2026-04)"
+          - "android15-6.6.139 (2026-07)"
+          - "android15-6.6.143 (2026-10)"
           - "android16-6.12.23 (2025-06)"
           - "android16-6.12.30 (2025-07)"
           - "android16-6.12.38 (2025-08)"
           - "android16-6.12.38 (2025-09)"
           - "android16-6.12.58 (2025-12)"
+          - "android16-6.12.69 (2026-03)"
+          - "android16-6.12.81 (2026-06)"
       quick_target:
         description: "Quick select — type e.g. android15-6.6.58 (overrides dropdown)"
         type: string
@@ -173,14 +178,14 @@ on:
         type: boolean
         default: false
       sukisu_commit:
-        description: "KSU commit override (empty = latest)"
+        description: "KSU commit override (empty = pinned default)"
         type: string
         default: ""
   workflow_call:
     inputs:
       kernel_target:
         type: string
-        default: "android12-5.10.209 (2024-05)"
+        default: "android16-6.12.81 (2026-06)"
       quick_target:
         type: string
         default: ""
@@ -346,11 +351,16 @@ jobs:
           android15-6.6.98 (2025-09)
           android15-6.6.102 (2025-10)
           android15-6.6.118 (2026-01)
+          android15-6.6.127 (2026-04)
+          android15-6.6.139 (2026-07)
+          android15-6.6.143 (2026-10)
           android16-6.12.23 (2025-06)
           android16-6.12.30 (2025-07)
           android16-6.12.38 (2025-08)
           android16-6.12.38 (2025-09)
           android16-6.12.58 (2025-12)
+          android16-6.12.69 (2026-03)
+          android16-6.12.81 (2026-06)
           CATALOG
           )
           TARGETS=$(echo "$TARGETS" | sed 's/^ *//')
@@ -388,14 +398,8 @@ jobs:
           ANDROID_VER: ${{ steps.parse.outputs.android_version }}
           KERNEL_VER: ${{ steps.parse.outputs.kernel_version }}
         run: |
-          CODENAME=""
-          if [ -f device-profiles.json ]; then
-            CODENAME=$(jq -r \
-              --arg av "$ANDROID_VER" --arg kv "$KERNEL_VER" \
-              '[.devices | to_entries[] | select(.value.android_version == $av and .value.kernel_version == $kv) | .key] | first // empty' \
-              device-profiles.json)
-          fi
-          echo "codename=${CODENAME}" >> "$GITHUB_OUTPUT"
+          # Custom builds stay generic. Identity spoofing is opt-in on the version workflows.
+          echo "codename=generic" >> "$GITHUB_OUTPUT"
 
       - name: Build variant matrix
         id: variants

@@ -12,6 +12,7 @@ on:
         type: choice
         options:
           - custom
+          - a12-5-4
           - a12-5-10
           - a13-5-10
           - a13-5-15
@@ -66,9 +67,25 @@ on:
         options:
           - generic
           - lake
-        default: "lake"
+          - blazer
+        default: "generic"
 
 jobs:
+  build-a12-5-4:
+    if: ${{ inputs.kernel_build_version == 'all' || inputs.kernel_build_version == 'a12-5-4' }}
+    uses: ./.github/workflows/kernel-a12-5.4.yml
+    secrets: inherit
+    with:
+      ksu_variant: ${{ inputs.ksu_variant == 'KernelSU-Next' && 'SukiSU' || inputs.ksu_variant == 'WKSU' && 'SukiSU' || inputs.ksu_variant }}
+      add_susfs: ${{ inputs.add_susfs }}
+      add_zeromount: ${{ inputs.add_zeromount }}
+      add_zram: ${{ inputs.add_zram }}
+      add_bbg: ${{ inputs.add_bbg }}
+      add_overlayfs_support: ${{ inputs.add_overlayfs_support }}
+      add_kpm: ${{ inputs.add_kpm }}
+      sukisu_commit: ${{ inputs.sukisu_commit }}
+      device_codename: ${{ inputs.device_codename }}
+
   build-a12-5-10:
     if: ${{ inputs.kernel_build_version == 'all' || inputs.kernel_build_version == 'a12-5-10' }}
     uses: ./.github/workflows/kernel-a12-5.10.yml
