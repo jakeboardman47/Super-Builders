@@ -1514,7 +1514,7 @@ diff --git a/fs/exec.c b/fs/exec.c
 diff --git a/fs/namespace.c b/fs/namespace.c
 --- a/fs/namespace.c	2026-03-01 01:02:15.785091700 +0100
 +++ b/fs/namespace.c	2026-03-05 21:02:01.236609443 +0100
-@@ -32,10 +32,22 @@
+@@ -32,11 +32,23 @@
  #include <linux/fs_context.h>
  #include <linux/shmem_fs.h>
  #include <linux/mnt_idmapping.h>
@@ -1524,6 +1524,7 @@ diff --git a/fs/namespace.c b/fs/namespace.c
  
  #include "pnode.h"
  #include "internal.h"
+ #include <trace/hooks/blk.h>
  
 +#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
 +extern bool susfs_is_current_ksu_domain(void);

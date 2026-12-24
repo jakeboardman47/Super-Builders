@@ -19,7 +19,7 @@ jobs:
 
       - name: Patch KernelSU-Next
         run: |
-          curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s stable
+          curl -fLSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/095f780bf8835e92b51d06fce4afe7733f86a64c/kernel/setup.sh" | bash -s 095f780bf8835e92b51d06fce4afe7733f86a64c
 
       - name: Install Build Dependencies
         run: |

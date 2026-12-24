@@ -52,7 +52,8 @@ on:
         options:
           - generic
           - lake
-        default: "lake"
+          - blazer
+        default: "generic"
   workflow_call:
     inputs:
       ksu_variant:
@@ -81,7 +82,7 @@ on:
         default: ""
       device_codename:
         type: string
-        default: "lake"
+        default: "generic"
 
 jobs:
   download-dependencies:

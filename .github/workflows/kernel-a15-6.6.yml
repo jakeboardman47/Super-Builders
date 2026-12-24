@@ -17,7 +17,7 @@ on:
           - ReSukiSU
           - WKSU
           # - RKSU  # no SUSFS integration — deferred
-        default: "SukiSU"
+        default: "KernelSU-Next"
       add_susfs:
         description: "Add Enhanced SUSFS"
         type: boolean
@@ -52,12 +52,13 @@ on:
         options:
           - generic
           - lake
-        default: "lake"
+          - blazer
+        default: "generic"
   workflow_call:
     inputs:
       ksu_variant:
         type: string
-        default: "SukiSU"
+        default: "KernelSU-Next"
       add_susfs:
         type: boolean
         default: true
@@ -81,7 +82,7 @@ on:
         default: ""
       device_codename:
         type: string
-        default: "lake"
+        default: "generic"
 
 jobs:
   download-dependencies:
@@ -131,6 +132,12 @@ jobs:
             os_patch_level: "2025-10"
           - sub_level: "118"
             os_patch_level: "2026-01"
+          - sub_level: "127"
+            os_patch_level: "2026-04"
+          - sub_level: "139"
+            os_patch_level: "2026-07"
+          - sub_level: "143"
+            os_patch_level: "2026-10"
     uses: ./.github/workflows/build-sukisu.yml
     with:
       android_version: android15
@@ -187,6 +194,12 @@ jobs:
             os_patch_level: "2025-10"
           - sub_level: "118"
             os_patch_level: "2026-01"
+          - sub_level: "127"
+            os_patch_level: "2026-04"
+          - sub_level: "139"
+            os_patch_level: "2026-07"
+          - sub_level: "143"
+            os_patch_level: "2026-10"
     uses: ./.github/workflows/build-ksu-next.yml
     with:
       android_version: android15
@@ -243,6 +256,12 @@ jobs:
             os_patch_level: "2025-10"
           - sub_level: "118"
             os_patch_level: "2026-01"
+          - sub_level: "127"
+            os_patch_level: "2026-04"
+          - sub_level: "139"
+            os_patch_level: "2026-07"
+          - sub_level: "143"
+            os_patch_level: "2026-10"
     uses: ./.github/workflows/build-resukisu.yml
     with:
       android_version: android15
@@ -299,6 +318,12 @@ jobs:
             os_patch_level: "2025-10"
           - sub_level: "118"
             os_patch_level: "2026-01"
+          - sub_level: "127"
+            os_patch_level: "2026-04"
+          - sub_level: "139"
+            os_patch_level: "2026-07"
+          - sub_level: "143"
+            os_patch_level: "2026-10"
     uses: ./.github/workflows/build-wksu.yml
     with:
       android_version: android15

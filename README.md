@@ -85,9 +85,26 @@ The kernels built here provide the **infrastructure layer** — the hiding primi
 | Android 13 | 5.10 | 107 → 246 | SukiSU, ReSukiSU, KSU-Next, WKSU | ✅ | 🔄 In progress |
 | Android 13 | 5.15 | 41 → 194 | SukiSU, ReSukiSU, KSU-Next, WKSU | ✅ | 🔄 In progress |
 | Android 14 | 5.15 | 131 → 194 | SukiSU, ReSukiSU, KSU-Next, WKSU | ✅ | 🔄 In progress |
-| Android 14 | 6.1 | 25 → 157 | SukiSU, ReSukiSU, KSU-Next, WKSU | ✅ | 🔄 In progress |
-| Android 15 | 6.6 | 30 → 118 | SukiSU, ReSukiSU, KSU-Next, WKSU | ✅ | 🔄 In progress |
-| Android 16 | 6.12 | 23 → 58 | SukiSU, ReSukiSU, KSU-Next, WKSU | ✅ | 🔄 In progress |
+| Android 14 | 6.1 | 25 → 157 | SukiSU, ReSukiSU, KSU-Next, WKSU | 🔄 | 🔄 In progress |
+| Android 15 | 6.6 | 30 → 143 | SukiSU, ReSukiSU, KSU-Next, WKSU | ✅ | 🔄 In progress |
+| Android 16 | 6.12 | 23 → 81 | SukiSU, ReSukiSU, KSU-Next, WKSU | ✅ | 🔄 In progress |
+
+## Pixel 10 Pro
+
+Current Pixel 10 Pro (`blazer`) firmware uses the `android16-6.12` GKI kernel. Match the phone before flashing:
+
+```bash
+adb shell uname -r
+```
+
+| Phone kernel | Build target | KernelSU variant |
+|--------------|--------------|------------------|
+| `6.12.81-android16-...` | `android16-6.12.81 (2026-06)` | KernelSU-Next |
+| `6.6.127-android15-...` | `android15-6.6.127 (2026-04)` | KernelSU-Next |
+
+Use the **Custom Kernel Build** workflow, or **Android 16 - Kernel 6.12**, with KernelSU-Next. Leave the device profile on `generic` unless you explicitly want the `blazer` stock identity on a matching `6.12.81` build. A kernel from a different GKI generation or sublevel will not match the vendor modules on the phone.
+
+Anti-rollback can prevent flashing an older kernel after a newer bootloader update. Build the sublevel the phone is already running.
 
 ### Pre-GKI
 

@@ -310,17 +310,7 @@ jobs:
         SUKISU_COMMIT: ${{ inputs.sukisu_commit }}
         SUSFS_BRANCH: ${{ inputs.susfs_branch }}
       run: |
-        BRANCH="${SUSFS_BRANCH:-stable}"
-        curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/stable/kernel/setup.sh" | bash -s "$BRANCH"
-        [ -d "$KSU_DIR" ] || { echo "FATAL: $KSU_DIR not created by setup.sh"; exit 1; }
-
-        PIN="${SUKISU_COMMIT:-$(cat "$GITHUB_WORKSPACE/$VERSION_DIR/kernelsu-next-pin.txt" 2>/dev/null || true)}"
-        if [ -n "$PIN" ]; then
-          cd "$KSU_DIR"
-          git fetch origin
-          git checkout "$PIN"
-          echo "Pinned KernelSU-Next to $(git rev-parse --short=7 HEAD)"
-        fi
+        bash "$GITHUB_WORKSPACE/.github/scripts/setup-ksu.sh" KernelSU-Next "$VERSION_DIR" "$PWD" "$SUKISU_COMMIT"
 
     - name: Fix Old Kernel Compatibility
       working-directory: ${{ env.KERNEL_COMMON }}
@@ -347,7 +337,7 @@ jobs:
       working-directory: ${{ env.KERNEL_COMMON }}/${{ env.KSU_DIR }}
       run: |
         PATCH="$GITHUB_WORKSPACE/$VERSION_DIR/KernelSU-Next/patches/70_ksu_safety-kernelsu-next-${KERNEL_VER}.patch"
-        [ -s "$PATCH" ] && patch -p1 --no-backup-if-mismatch < "$PATCH" || echo "No 70_ patch needed"
+        bash "$GITHUB_WORKSPACE/.github/scripts/apply-kernel-patch.sh" "$PATCH" .
 
     - name: Apply ZeroMount Patch
       if: inputs.add_zeromount && inputs.add_susfs

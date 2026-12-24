@@ -431,7 +431,7 @@ diff '--color=auto' -ruN clean/fs/namei.c post-upstream/fs/namei.c
 diff '--color=auto' -ruN clean/fs/namespace.c post-upstream/fs/namespace.c
 --- a/fs/namespace.c	2026-03-06 20:29:47.438251775 +0100
 +++ b/fs/namespace.c	2026-03-06 20:29:57.967681192 +0100
-@@ -32,10 +32,22 @@
+@@ -32,11 +32,23 @@
  #include <linux/fs_context.h>
  #include <linux/shmem_fs.h>
  #include <linux/mnt_idmapping.h>
@@ -441,6 +441,7 @@ diff '--color=auto' -ruN clean/fs/namespace.c post-upstream/fs/namespace.c
  
  #include "pnode.h"
  #include "internal.h"
+ #include <trace/hooks/blk.h>
  
 +#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
 +extern bool susfs_is_current_ksu_domain(void);
