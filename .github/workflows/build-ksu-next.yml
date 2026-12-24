@@ -49,6 +49,9 @@ on:
       device_codename:
         type: string
         default: ""
+      kernel_commit:
+        type: string
+        default: ""
 
 jobs:
   build:
@@ -153,14 +156,44 @@ jobs:
 
         repo --trace sync -c -j$(nproc --all) --fail-fast --no-tags --force-sync --no-clone-bundle
 
+    - name: Pin Kernel Commit
+      working-directory: ${{ env.KERNEL_ROOT }}
+      env:
+        KERNEL_COMMIT: ${{ inputs.kernel_commit }}
+        INPUT_SUB_LEVEL: ${{ inputs.sub_level }}
+      run: |
+        if [ -z "$KERNEL_COMMIT" ]; then
+          echo "No kernel_commit pin requested"
+          exit 0
+        fi
+        cd common
+        git fetch --depth=1 https://android.googlesource.com/kernel/common "$KERNEL_COMMIT"
+        git checkout --detach "$KERNEL_COMMIT"
+        ACTUAL=$(git rev-parse HEAD)
+        if [ "$ACTUAL" != "$KERNEL_COMMIT" ]; then
+          echo "FATAL: checked out $ACTUAL, expected $KERNEL_COMMIT"
+          exit 1
+        fi
+        EXTRACTED=$(grep '^SUBLEVEL = ' Makefile | awk '{print $3}')
+        if [ "$EXTRACTED" != "$INPUT_SUB_LEVEL" ]; then
+          echo "FATAL: pinned commit SUBLEVEL=$EXTRACTED, expected $INPUT_SUB_LEVEL"
+          exit 1
+        fi
+        echo "Pinned kernel/common to $ACTUAL (SUBLEVEL=$EXTRACTED)"
+
     - name: Extract Sublevel
       env:
         INPUT_SUB_LEVEL: ${{ inputs.sub_level }}
+        KERNEL_COMMIT: ${{ inputs.kernel_commit }}
       run: |
         SUBLEVEL="$INPUT_SUB_LEVEL"
         if [[ -f "$KERNEL_ROOT/common/Makefile" ]]; then
           EXTRACTED=$(grep '^SUBLEVEL = ' "$KERNEL_ROOT/common/Makefile" | awk '{print $3}')
           [[ -n "$EXTRACTED" ]] && SUBLEVEL="$EXTRACTED"
+        fi
+        if [ -n "$KERNEL_COMMIT" ] && [ "$SUBLEVEL" != "$INPUT_SUB_LEVEL" ]; then
+          echo "FATAL: pinned source SUBLEVEL=$SUBLEVEL, expected $INPUT_SUB_LEVEL"
+          exit 1
         fi
 
         ARTIFACT_BASE="${KERNEL_VER}.${SUBLEVEL}-${ANDROID_VER}-${OS_PATCH}-KernelSU-Next"
@@ -175,10 +208,11 @@ jobs:
       env:
         SUKISU_COMMIT: ${{ inputs.sukisu_commit }}
       run: |
-        curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/stable/kernel/setup.sh" | bash -s stable
+        PIN="${SUKISU_COMMIT:-$(cat "$GITHUB_WORKSPACE/$VERSION_DIR/kernelsu-next-pin.txt" 2>/dev/null || true)}"
+        SETUP_REF="${PIN:-next}"
+        curl -fLSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s "$SETUP_REF"
         [ -d "$KERNEL_ROOT/$KSU_DIR" ] || { echo "FATAL: $KSU_DIR not created by setup.sh"; exit 1; }
 
-        PIN="${SUKISU_COMMIT:-$(cat "$GITHUB_WORKSPACE/$VERSION_DIR/kernelsu-next-pin.txt" 2>/dev/null || true)}"
         if [ -n "$PIN" ]; then
           cd "$KERNEL_ROOT/$KSU_DIR"
           git fetch origin
